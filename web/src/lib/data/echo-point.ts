@@ -18,12 +18,13 @@ export type EchoPointResult = {
   earthquake?: PointSource<EarthquakeObservation>;
 };
 
-export async function getEchoPoint(point: WildfirePoint, signal: AbortSignal): Promise<EchoPointResult> {
+export async function getEchoPoint(point: WildfirePoint, signal: AbortSignal, includeRecent = true): Promise<EchoPointResult> {
   const query = new URLSearchParams({
     latitude: String(point.latitude),
     longitude: String(point.longitude),
+    ...(includeRecent ? {} : { includeRecent: "false" }),
   });
-  const response = await fetch(`/api/echo/point?${query}`, { signal, cache: "no-store" });
+  const response = await fetch(`/api/echo/point?${query}`, { signal: AbortSignal.any([signal, AbortSignal.timeout(35000)]), cache: "no-store" });
   if (!response.ok) throw new Error("The point lookup could not be reached.");
   return response.json();
 }

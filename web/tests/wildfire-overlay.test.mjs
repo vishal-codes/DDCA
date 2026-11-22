@@ -15,7 +15,7 @@ test("CAL FIRE requests share stable geometry and detail while the camera moves 
     urls.add(urlFor({ zoom, left: center.x - 450, top: center.y - 325, width: 900, height: 650 }));
   }
   assert.ok(urls.size <= 4, `${urls.size} distinct requests for a small zoom interval`);
-  assert.equal(new Set([...urls].map((url) => new URL(url).searchParams.get("maxAllowableOffset"))).size, 1);
+  assert.equal(new Set([...urls].map((url) => new URL(url, "http://localhost").searchParams.get("maxAllowableOffset"))).size, 1);
 });
 
 test("canceling one viewport does not cancel a shared CAL FIRE fetch or discard its result", async () => {
@@ -79,4 +79,51 @@ test("the wildfire canvas stays mounted when zooming out and source geometry req
   const response = { features: [feature], spatialReference: { wkid: 3857 } };
   assert.equal(read(response)[0].id, 7);
   assert.throws(() => read({ ...response, features: [{ ...feature, attributes: { FHSZ_Description: "High" } }] }), /Invalid/);
+});
+
+function sourceFeature(id, dimensions = 2) {
+  return { attributes: { OBJECTID: id, FHSZ_Description: "High" }, geometry: {
+    rings: polygon(id).rings.map((ring) => ring.map((point) => dimensions === 2 ? point : [...point, 20])),
+  } };
+}
+
+test("CAL FIRE handles source Z coordinates and projects the XY footprint without failing the whole layer", () => {
+  const read = loadComponent("src/lib/data/wildfire-zones.ts", "readWildfirePolygons");
+  const result = read({ spatialReference: { wkid: 3857 }, features: [sourceFeature(1, 3)] });
+  assert.equal(JSON.stringify(result[0].rings), JSON.stringify(polygon(1).rings));
+});
+
+test("CAL FIRE geometry loading follows transfer-limited pages in source ID order", async () => {
+  const load = loadComponent("src/lib/data/wildfire-zones.ts", "loadWildfirePolygons");
+  const requests = [];
+  const result = await load("https://example.com/query?geometry=1,2,3,4", new AbortController().signal, async (url) => {
+    const query = new URL(url).searchParams;
+    requests.push(query);
+    const offset = Number(query.get("resultOffset"));
+    return { ok: true, json: async () => ({ spatialReference: { wkid: 3857 },
+      exceededTransferLimit: offset === 0,
+      features: offset === 0 ? [sourceFeature(1), sourceFeature(2)] : [sourceFeature(3)],
+    }) };
+  });
+  assert.equal(JSON.stringify(result.map((item) => item.id)), "[1,2,3]");
+  assert.deepEqual(requests.map((query) => query.get("resultOffset")), ["0", "2"]);
+  assert.ok(requests.every((query) => query.get("resultRecordCount") === "500"));
+});
+
+test("a server ignoring pagination cannot produce a falsely complete CAL FIRE layer", async () => {
+  const load = loadComponent("src/lib/data/wildfire-zones.ts", "loadWildfirePolygons");
+  let calls = 0;
+  await assert.rejects(load("https://example.com/query", new AbortController().signal, async () => {
+    calls++;
+    return { ok: true, json: async () => ({ spatialReference: { wkid: 3857 }, exceededTransferLimit: true, features: [sourceFeature(1)] }) };
+  }), /Zoom in and retry/);
+  assert.equal(calls, 2);
+});
+
+test("CAL FIRE service errors are preserved as actionable failures rather than empty coverage", async () => {
+  const load = loadComponent("src/lib/data/wildfire-zones.ts", "loadWildfirePolygons");
+  await assert.rejects(load("https://example.com/query", new AbortController().signal,
+    async () => Response.json({}, { status: 503 })), /503.*Retry zones/);
+  await assert.rejects(load("https://example.com/query", new AbortController().signal,
+    async () => ({ ok: true, json: async () => ({ error: { code: 400 } }) })), /could not complete/);
 });

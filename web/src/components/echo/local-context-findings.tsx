@@ -1,3 +1,4 @@
+import { AnalysisCard } from "./analysis-card";
 import type { useGovernmentDiscovery } from "@/components/government/use-government-discovery";
 import { GovernmentSource } from "@/components/government/government-source";
 import { localEvidence } from "@/lib/government/geography";
@@ -7,8 +8,7 @@ export function LocalContextFindings({ collection, onEvidence }: {
 }) {
   const { job, searching, error, retry } = collection;
   const sources = localEvidence(job?.sources ?? []);
-  return <section className="evidence-entry" aria-label="Local disaster context">
-    <h2>Local disaster context</h2>
+  return <AnalysisCard id="localContext" title="Local disaster context">
     {job?.placeName && <p className="caption">{job.placeName}</p>}
     {searching ? <p role="status">Resolving this location and collecting relevant government evidence...</p>
       : <>
@@ -20,5 +20,5 @@ export function LocalContextFindings({ collection, onEvidence }: {
         <button type="button" className="text-link" onClick={onEvidence}>View sources and coverage</button>
         {(error || job?.status === "failed") && <button type="button" className="text-link" onClick={retry}>Retry local sources</button>}
       </>}
-  </section>;
+  </AnalysisCard>;
 }

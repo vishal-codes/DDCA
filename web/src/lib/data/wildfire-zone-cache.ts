@@ -3,7 +3,7 @@ import type { WildfirePolygon } from "./wildfire-zones";
 type Entry = { controller: AbortController; promise: Promise<WildfirePolygon[]>; data?: WildfirePolygon[] };
 const empty: WildfirePolygon[] = [];
 
-export function createWildfireZoneCache(load: (url: string, signal: AbortSignal) => Promise<WildfirePolygon[]>, limit = 8) {
+export function createWildfireZoneCache(load: (url: string, signal: AbortSignal) => Promise<WildfirePolygon[]>, limit = 8, pendingLimit = 2) {
   const entries = new Map<string, Entry>();
   const listeners = new Set<() => void>();
   let snapshot = empty;
@@ -26,18 +26,23 @@ export function createWildfireZoneCache(load: (url: string, signal: AbortSignal)
         entries.set(url, entry);
         if (entry.data) publish();
       } else {
-        if (entries.size >= limit) {
-          const oldest = entries.keys().next().value!;
-          entries.get(oldest)?.controller.abort();
+        const pending = [...entries].filter(([, value]) => !value.data);
+        if (pending.length >= pendingLimit) {
+          const [oldest, previous] = pending[0];
+          previous.controller.abort();
           entries.delete(oldest);
-          publish();
         }
         const controller = new AbortController();
         const created: Entry = { controller, promise: Promise.resolve(empty) };
         entry = created;
         entries.set(url, created);
         created.promise = load(url, controller.signal).then((data) => {
-          if (entries.get(url) === created) { created.data = data; publish(); }
+          if (entries.get(url) === created) {
+            created.data = data;
+            const completed = [...entries].filter(([, value]) => value.data);
+            for (const [key] of completed.slice(0, Math.max(0, completed.length - limit))) entries.delete(key);
+            publish();
+          }
           return data;
         }, (error) => {
           if (entries.get(url) === created) { entries.delete(url); publish(); }

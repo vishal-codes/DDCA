@@ -8,7 +8,7 @@ import ts from "typescript";
 
 const nativeRequire = createRequire(import.meta.url);
 
-export function loadComponent(path, name) {
+export function loadComponent(path, name, globals = {}) {
   const modules = new Map();
   function load(filename) {
     if (modules.has(filename)) return modules.get(filename).exports;
@@ -24,7 +24,8 @@ export function loadComponent(path, name) {
       if (!target) throw new Error(`Missing test module: ${specifier}`);
       return load(target);
     };
-    runInNewContext(javascript, { module: loadedModule, exports: loadedModule.exports, require, process, Date, URL, URLSearchParams }, { filename });
+    runInNewContext(javascript, { module: loadedModule, exports: loadedModule.exports, require, process, Date, URL, URLSearchParams,
+      AbortSignal, AbortController, Request, Response, fetch, Error, TypeError, setTimeout, clearTimeout, ...globals }, { filename });
     return loadedModule.exports;
   }
   return load(resolve(path))[name];

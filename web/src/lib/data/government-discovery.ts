@@ -13,7 +13,7 @@ export async function startGovernmentDiscovery(point: WildfirePoint, signal: Abo
 }
 
 export async function getGovernmentDiscovery(id: string, signal: AbortSignal): Promise<GovernmentDiscoveryJob> {
-  const response = await fetch(`/api/government-discovery?id=${encodeURIComponent(id)}`, { signal, cache: "no-store" });
+  const response = await fetch(`/api/government-discovery?id=${encodeURIComponent(id)}`, { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]), cache: "no-store" });
   if (!response.ok) throw new Error("The government-source search could not be checked.");
   return response.json();
 }

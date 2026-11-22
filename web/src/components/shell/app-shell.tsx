@@ -10,6 +10,7 @@ import { getOfficialSample } from "@/lib/data/workspace";
 import { CoveragePanel } from "@/components/coverage/coverage-panel";
 import { MethodsDialog } from "@/components/methods/methods-dialog";
 import { AskDrawer } from "@/components/ask/ask-drawer";
+import { EchoAskDrawer } from "@/components/ask/echo-ask-drawer";
 import { Dialog } from "@/components/shared/dialog";
 import { OfficialBanner } from "@/components/shared/official-banner";
 import { Timeline } from "@/components/panels/timeline";
@@ -18,12 +19,14 @@ import { TopBar } from "./top-bar";
 import { Footer } from "./footer";
 import type { EchoPointResult } from "@/lib/data/echo-point";
 import type { WildfirePoint } from "@/lib/data/wildfire";
+import type { EchoExplorer } from "@/lib/echo-explorer";
 
 export type EchoCoverage = { point: WildfirePoint; result: EchoPointResult | null; pending: boolean };
 
 type ShellState = {
   regionId: RegionId | null; mode: WorkspaceMode | null; previewState: PreviewState; liveEcho: boolean;
   echoCoverage: EchoCoverage | null; setEchoCoverage: (value: EchoCoverage | null) => void;
+  echoExplorer: EchoExplorer | null; setEchoExplorer: (value: EchoExplorer | null) => void;
   selectRegion: (id: RegionId) => void; clearRegion: () => void;
   navigateMode: (mode: WorkspaceMode) => void;
   openCoverage: () => void; openMethods: () => void; openAsk: () => void;
@@ -42,6 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [overlay, setOverlay] = useState<"coverage" | "methods" | "ask" | "regions" | null>(null);
   const [pendingMode, setPendingMode] = useState<WorkspaceMode>("echo");
   const [echoCoverage, setEchoCoverage] = useState<EchoCoverage | null>(null);
+  const [echoExplorer, setEchoExplorer] = useState<EchoExplorer | null>(null);
   const mode = globalEcho ? "echo" : current?.mode ?? null;
   const liveEcho = echoRoute;
   const official = regionId && !liveEcho ? getOfficialSample(regionId, previewState) : null;
@@ -56,7 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     else { setPendingMode(mode); setOverlay("regions"); }
   }
   return (
-    <ShellContext.Provider value={{ regionId, mode, previewState, liveEcho, echoCoverage, setEchoCoverage,
+    <ShellContext.Provider value={{ regionId, mode, previewState, liveEcho, echoCoverage, setEchoCoverage, echoExplorer, setEchoExplorer,
       selectRegion, navigateMode, clearRegion: () => { setOverlay(null); setPendingMode("echo"); },
       openCoverage: () => setOverlay("coverage"), openMethods: () => setOverlay("methods"), openAsk: () => setOverlay("ask"),
     }}>
@@ -74,7 +78,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       {overlay === "coverage" && <CoveragePanel regionId={regionId} previewState={previewState} liveEcho={liveEcho} coverage={echoCoverage} onClose={() => setOverlay(null)} />}
       {overlay === "methods" && <MethodsDialog onClose={() => setOverlay(null)} />}
-      {overlay === "ask" && <AskDrawer key={`${regionId}-${previewState}`} onClose={() => setOverlay(null)} />}
+      {overlay === "ask" && (liveEcho
+        ? <EchoAskDrawer key={`${echoExplorer?.point.latitude},${echoExplorer?.point.longitude}`} onClose={() => setOverlay(null)} />
+        : <AskDrawer key={`${regionId}-${previewState}`} onClose={() => setOverlay(null)} />)}
       {overlay === "regions" && <Dialog title={`Choose a region for ${pendingMode.toUpperCase()}`} onClose={() => setOverlay(null)}>
         <p className="sample-note">Sample data. Choose an example region.</p>
         <div className="region-picker">{getRegions().map((region) => <button key={region.id} type="button" className="surface-card" onClick={() => selectRegion(region.id)}>{region.name}<span className="caption">{region.location}</span></button>)}</div>

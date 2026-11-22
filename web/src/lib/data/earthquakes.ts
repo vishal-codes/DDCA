@@ -9,6 +9,7 @@ export const EARTHQUAKE_SOURCE = {
 export type ObservedEarthquake = {
   id: string; title: string; url: string; occurredAt: string;
   magnitude: number | null; latitude: number; longitude: number;
+  depthKm?: number | null; updatedAt?: string;
 };
 export type EarthquakeObservation = {
   events: ObservedEarthquake[]; since: string; radiusKm: number;
@@ -16,7 +17,7 @@ export type EarthquakeObservation = {
   catalogUrl?: string;
 };
 
-function catalogSearchUrl(point: WildfirePoint, query: URLSearchParams) {
+export function catalogSearchUrl(point: WildfirePoint, query: URLSearchParams) {
   const params = Object.fromEntries(query);
   delete params.format;
   const url = new URL(EARTHQUAKE_SOURCE.url);
@@ -41,13 +42,13 @@ export function earthquakeQuery(point: WildfirePoint, checkedAt: string) {
   return { url: `${EARTHQUAKE_SOURCE.api}?${query}`, since, catalogUrl: catalogSearchUrl(point, query) };
 }
 
-export function readEarthquakes(value: unknown, since: string, catalogUrl?: string): EarthquakeObservation {
+export function readEarthquakeEvents(value: unknown): ObservedEarthquake[] {
   if (!value || typeof value !== "object") throw new Error("Invalid earthquake response.");
   const body = value as Record<string, unknown>;
   if (body.type !== "FeatureCollection" || !Array.isArray(body.features)) {
     throw new Error("Invalid earthquake collection.");
   }
-  const events = body.features.map((feature: unknown): ObservedEarthquake => {
+  return body.features.map((feature: unknown): ObservedEarthquake => {
     if (!feature || typeof feature !== "object") throw new Error("Invalid earthquake feature.");
     const event = feature as { id?: unknown; properties?: Record<string, unknown>; geometry?: { coordinates?: unknown[] } };
     const properties = event.properties;
@@ -65,7 +66,14 @@ export function readEarthquakes(value: unknown, since: string, catalogUrl?: stri
       occurredAt: new Date(properties.time).toISOString(),
       magnitude: typeof properties.mag === "number" && Number.isFinite(properties.mag) ? properties.mag : null,
       longitude: coordinates[0], latitude: coordinates[1],
+      depthKm: typeof coordinates[2] === "number" && Number.isFinite(coordinates[2]) ? coordinates[2] : null,
+      ...(typeof properties.updated === "number" && Number.isFinite(properties.updated)
+        ? { updatedAt: new Date(properties.updated).toISOString() } : {}),
     };
   });
+}
+
+export function readEarthquakes(value: unknown, since: string, catalogUrl?: string): EarthquakeObservation {
+  const events = readEarthquakeEvents(value);
   return { events, since, radiusKm: 100, minimumMagnitude: 2.5, limit: 100, ...(catalogUrl ? { catalogUrl } : {}) };
 }

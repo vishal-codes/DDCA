@@ -11,6 +11,6 @@ export async function GET(request: Request) {
   } catch {
     return Response.json({ error: "Enter a valid latitude and longitude." }, { status: 400 });
   }
-  const result = await checkEchoPoint(point, request.signal);
+  const result = await checkEchoPoint(point, request.signal, query.get("includeRecent") !== "false");
   return Response.json(result, { headers: { "Cache-Control": "no-store" } });
 }

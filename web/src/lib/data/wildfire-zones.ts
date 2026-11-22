@@ -1,5 +1,5 @@
 import { USGS_TOPO, worldSize } from "../map/basemap";
-import { CAL_FIRE_SOURCE, isWildfireCategory, type WildfireCategory } from "./wildfire";
+import { isWildfireCategory, type WildfireCategory } from "./wildfire";
 import { createWildfireZoneCache } from "./wildfire-zone-cache";
 
 export const WILDFIRE_ZONE_MIN_ZOOM = 9;
@@ -21,20 +21,10 @@ export function wildfireViewportUrl({ zoom, left, top, width, height }: MapViewp
   const xmax = Math.min(world, (Math.ceil((left + width) * scale / tile) + 1) * tile) * metersPerPixel - WEB_MERCATOR_HALF_WORLD;
   const ymax = WEB_MERCATOR_HALF_WORLD - Math.max(0, (Math.floor(top * scale / tile) - 1) * tile) * metersPerPixel;
   const query = new URLSearchParams({
-    where: "1=1",
     geometry: [xmin, ymin, xmax, ymax].join(","),
-    geometryType: "esriGeometryEnvelope",
-    inSR: "3857",
-    outSR: "3857",
-    spatialRel: "esriSpatialRelIntersects",
-    outFields: "OBJECTID,FHSZ_Description",
-    returnGeometry: "true",
-    returnZ: "false",
     maxAllowableOffset: String(Math.max(10, metersPerPixel)),
-    geometryPrecision: "1",
-    f: "json",
   });
-  return `${CAL_FIRE_SOURCE.url}/query?${query}`;
+  return `/api/echo/wildfire-zones?${query}`;
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -45,7 +35,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 }
 
 function readPosition(value: unknown): Position {
-  if (!Array.isArray(value) || value.length !== 2 || value.some((coordinate) => !Number.isFinite(coordinate))) {
+  if (!Array.isArray(value) || value.length < 2 || value.length > 4 || !Number.isFinite(value[0]) || !Number.isFinite(value[1])) {
     throw new Error("Invalid wildfire zone coordinates.");
   }
   return [value[0], value[1]];
@@ -83,11 +73,41 @@ export function readWildfirePolygons(value: unknown): WildfirePolygon[] {
   return polygons;
 }
 
-const zoneCache = createWildfireZoneCache(async (url, signal) => {
-  const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]) });
-  if (!response.ok) throw new Error("CAL FIRE zones could not be loaded.");
-  return readWildfirePolygons(await response.json());
-});
+export async function loadWildfirePolygons(url: string, signal: AbortSignal, request: typeof fetch = fetch) {
+  const polygons = new Map<number, WildfirePolygon>();
+  const pageUrl = new URL(url, "http://localhost");
+  pageUrl.searchParams.set("resultRecordCount", "500");
+  for (let page = 0, offset = 0; page < 12; page++) {
+    signal.throwIfAborted();
+    pageUrl.searchParams.set("resultOffset", String(offset));
+    const target = url.startsWith("/") ? `${pageUrl.pathname}${pageUrl.search}` : pageUrl.href;
+    const response = await request(target, { signal });
+    if (!response.ok) {
+      const failure = await response.json().catch(() => null);
+      const message = failure && typeof failure === "object" && typeof failure.error === "string" && failure.error.startsWith("CAL FIRE") ? failure.error : `CAL FIRE request failed (${response.status}). Retry zones.`;
+      throw new Error(message);
+    }
+    const result = asRecord(await response.json());
+    if ("error" in result) throw new Error("CAL FIRE could not complete this request. Retry zones or zoom in.");
+    const rows = readWildfirePolygons({ ...result, exceededTransferLimit: false });
+    const previousSize = polygons.size;
+    for (const row of rows) polygons.set(row.id, row);
+    if (result.exceededTransferLimit !== true) return [...polygons.values()];
+    if (!Array.isArray(result.features) || result.features.length === 0 || polygons.size === previousSize) break;
+    offset += result.features.length;
+  }
+  throw new Error("CAL FIRE returned too many zones for this view. Zoom in and retry zones.");
+}
+
+export function wildfireLoadMessage(error: unknown) {
+  if (error && typeof error === "object" && "name" in error && error.name === "TimeoutError") return "CAL FIRE took too long to respond. Retry zones.";
+  if (error instanceof TypeError) return "Could not reach CAL FIRE. Check the connection and retry zones.";
+  if (error instanceof Error && error.message.startsWith("CAL FIRE")) return error.message;
+  return "CAL FIRE returned geometry that could not be displayed. Retry zones.";
+}
+
+const zoneCache = createWildfireZoneCache((url, signal) =>
+  loadWildfirePolygons(url, AbortSignal.any([signal, AbortSignal.timeout(30000)])));
 
 export const getWildfirePolygons = zoneCache.read;
 export const getCachedWildfirePolygons = zoneCache.getSnapshot;

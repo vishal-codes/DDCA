@@ -79,3 +79,52 @@ test("empty observations do not render markers or a misleading earthquake legend
     events: [], viewport: viewportFor([city]), onSelect() {}, onShowAll() {},
   }), "");
 });
+
+test("historical maps draw all 2000 observations with bounded accessible targets instead of 2000 DOM markers", () => {
+  const many = Array.from({ length: 2000 }, (_, index) => ({ ...events[0], id: `history-${index}`,
+    latitude: -7 + Math.floor(index / 50) * .02, longitude: 106 + index % 50 * .02 }));
+  const viewport = viewportFor(many);
+  const modelFor = loadComponent("src/lib/map/earthquake-points.ts", "earthquakeMapModel");
+  const model = modelFor(many, viewport, "history-1950");
+  assert.equal(model.points.length, 2000);
+  assert.equal(model.dense, true);
+  assert.ok(model.targets.length <= 200);
+  assert.equal(model.targets.reduce((count, target) => count + target.count, 0), 2000);
+  assert.ok(model.targets.some((target) => target.event.id === "history-1950"));
+  const html = renderComponent("src/components/map/earthquake-map-layer.tsx", "EarthquakeMapLayer", {
+    events: many, viewport, selectedId: "history-1950", onSelect() {}, onShowAll() {},
+  });
+  assert.match(html, /<canvas class="earthquake-points-canvas"/);
+  assert.match(html, /pointer-events:none/);
+  assert.ok((html.match(/class="earthquake-map-marker"/g) ?? []).length <= 200);
+  assert.match(html, /aria-pressed="true"/);
+  assert.match(html, /events nearby/);
+});
+
+test("dense history grouping chooses the newest event unless that cell has a selected event", () => {
+  const many = Array.from({ length: 101 }, (_, index) => ({ ...events[0], id: `overlap-${index}`,
+    occurredAt: new Date(Date.parse("2026-01-01") + index * 86400000).toISOString() }));
+  const modelFor = loadComponent("src/lib/map/earthquake-points.ts", "earthquakeMapModel");
+  const viewport = viewportFor(many);
+  assert.equal(modelFor(many, viewport).targets[0].event.id, "overlap-100");
+  assert.equal(modelFor(many, viewport, "overlap-2").targets[0].event.id, "overlap-2");
+  assert.equal(modelFor(many, viewport).targets[0].count, 101);
+});
+
+test("dense history preserves dateline points and every drawn coordinate with a selected halo", () => {
+  const many = Array.from({ length: 2000 }, (_, index) => ({ ...events[0], id: `dateline-${index}`,
+    latitude: 35 + index % 20 * .01, longitude: index % 2 ? -179.8 : 179.8 }));
+  const modelFor = loadComponent("src/lib/map/earthquake-points.ts", "earthquakeMapModel");
+  const viewport = viewportFor(many);
+  const model = modelFor(many, viewport, "dateline-15");
+  assert.equal(model.points.length, 2000);
+  assert.ok(model.points.every((point) => point.x >= 0 && point.x <= viewport.width));
+  assert.ok(model.targets.length <= 200);
+  let circles = 0;
+  let halos = 0;
+  const context = { beginPath() {}, moveTo() {}, closePath() {}, fill() {}, stroke() {}, arc(x, y, radius) { if (radius === 13) halos++; else circles++; } };
+  const draw = loadComponent("src/lib/map/earthquake-points.ts", "drawEarthquakePoints");
+  draw(context, model.points, "dateline-15", { accent: "#007f7b", surface: "#fff", text: "#111" });
+  assert.equal(circles, 2000);
+  assert.equal(halos, 1);
+});

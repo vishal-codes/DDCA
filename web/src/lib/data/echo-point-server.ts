@@ -35,10 +35,10 @@ async function checkSource<T>(
   }
 }
 
-export async function checkEchoPoint(point: WildfirePoint, signal: AbortSignal): Promise<EchoPointResult> {
+export async function checkEchoPoint(point: WildfirePoint, signal: AbortSignal, includeRecent = true): Promise<EchoPointResult> {
   const earthquake = earthquakeQuery(point, new Date().toISOString());
-  const shakingCheck = checkSource(earthquake.url, signal, (body) => readEarthquakes(body, earthquake.since, earthquake.catalogUrl), undefined,
-    `usgs-earthquakes:${point.latitude},${point.longitude}`);
+  const shakingCheck = includeRecent ? checkSource(earthquake.url, signal, (body) => readEarthquakes(body, earthquake.since, earthquake.catalogUrl), undefined,
+    `usgs-earthquakes:${point.latitude},${point.longitude}`) : Promise.resolve(undefined);
   const place = await reversePlace(point.latitude, point.longitude).catch(() => null);
   const inUsBounds = place?.countryCode === "us";
   const inCalifornia = inUsBounds && point.latitude >= 32.4 && point.latitude <= 42.1 && point.longitude >= -124.6 && point.longitude <= -114.1 &&
@@ -52,5 +52,5 @@ export async function checkEchoPoint(point: WildfirePoint, signal: AbortSignal):
     }) : Promise.resolve({ status: "unavailable" as const, outOfCoverage: true, reason: "NWS alerts cover United States forecast areas. Local government alerts are needed here." }),
     shakingCheck,
   ]);
-  return { wildfire, alerts, earthquake: shaking };
+  return { wildfire, alerts, ...(shaking ? { earthquake: shaking } : {}) };
 }

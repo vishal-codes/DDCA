@@ -1,48 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { CAL_FIRE_SOURCE, type WildfireCategory } from "@/lib/data/wildfire";
-import {
-  getCachedWildfirePolygons, getCachedWildfireViewport, getServerWildfirePolygons, getWildfirePolygons,
-  subscribeWildfirePolygons, WEB_MERCATOR_HALF_WORLD, wildfireViewportUrl, type MapViewport,
-} from "@/lib/data/wildfire-zones";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { WEB_MERCATOR_HALF_WORLD, type MapViewport } from "@/lib/data/wildfire-zones";
 import { worldSize } from "@/lib/map/basemap";
-
-const zoneColors: Record<WildfireCategory, string> = {
-  Moderate: "#ffde3e",
-  High: "#ff5500",
-  "Very High": "#ff0000",
-};
-
-type ZoneResult = { url: string; attempt: number; count?: number; failed?: boolean };
+import { useWildfireZones } from "./use-wildfire-zones";
+import { WildfireZoneLegend, WILDFIRE_ZONE_COLORS } from "./wildfire-zone-legend";
 
 export function WildfireZoneOverlay({ viewport, opacity = 55 }: { viewport: MapViewport; opacity?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [result, setResult] = useState<ZoneResult>();
-  const [attempt, setAttempt] = useState(0);
-  const url = wildfireViewportUrl(viewport);
-  const polygons = useSyncExternalStore(subscribeWildfirePolygons, getCachedWildfirePolygons, getServerWildfirePolygons);
-
-  useEffect(() => {
-    if (!url) return;
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      getWildfirePolygons(url, controller.signal).then(
-        (data) => {
-          if (!controller.signal.aborted) setResult({ url, attempt, count: data.length });
-        },
-        () => {
-          if (!controller.signal.aborted) setResult({ url, attempt, failed: true });
-        },
-      );
-    }, getCachedWildfireViewport(url) ? 0 : 100);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [url, attempt]);
-
-  const current = result?.url === url && result.attempt === attempt ? result : undefined;
+  const zones = useWildfireZones(viewport);
+  const { polygons } = zones;
   const paths = useMemo(() => polygons.map(({ category, rings }) => {
     const path = new Path2D();
     for (const ring of rings) {
@@ -50,7 +17,7 @@ export function WildfireZoneOverlay({ viewport, opacity = 55 }: { viewport: MapV
       for (let index = 1; index < ring.length; index++) path.lineTo(...ring[index]);
       path.closePath();
     }
-    return { path, color: zoneColors[category] };
+    return { path, color: WILDFIRE_ZONE_COLORS[category] };
   }), [polygons]);
 
   const { zoom, left, top, width, height } = viewport;
@@ -84,20 +51,6 @@ export function WildfireZoneOverlay({ viewport, opacity = 55 }: { viewport: MapV
 
   return <>
     <canvas ref={canvas} className="wildfire-zone-overlay" aria-hidden="true" />
-    <section className="surface-card wildfire-zone-legend" aria-label="CAL FIRE wildfire zone legend">
-      <h2>Wildfire hazard zones</h2>
-      <ul>{Object.entries(zoneColors).map(([category, color]) => <li key={category}>
-        <span className="wildfire-zone-swatch" style={{ backgroundColor: color }} aria-hidden="true" />{category}
-      </li>)}</ul>
-      <p className="caption">CAL FIRE. Effective <time dateTime={CAL_FIRE_SOURCE.effectiveDate}>{CAL_FIRE_SOURCE.effectiveDate}</time>.</p>
-      <p className="caption" role="status">
-        {!url ? polygons.length ? "Loaded zones shown. Zoom in to load more detail." : "Zoom in to load mapped zones."
-          : !current ? polygons.length ? "Loaded zones shown. Loading more detail..." : "Loading mapped zones..."
-          : current.failed ? polygons.length ? "Previously loaded zones. More zones could not be loaded." : "The CAL FIRE layer could not be loaded."
-          : current.count === 0 ? "No mapped zones in this requested area."
-          : "State Responsibility Areas."}
-      </p>
-      {current?.failed && <button type="button" className="text-link" onClick={() => setAttempt((value) => value + 1)}>Retry zones</button>}
-    </section>
+    <WildfireZoneLegend message={zones.message} error={zones.error} retry={zones.retry} />
   </>;
 }

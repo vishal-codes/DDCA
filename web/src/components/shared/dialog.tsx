@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 
 export function Dialog({ title, kind = "methods", onClose, children }: {
-  title: string; kind?: "methods" | "coverage" | "ask"; onClose: () => void; children: React.ReactNode;
+  title: string; kind?: "methods" | "coverage" | "ask" | "confirm"; onClose: () => void; children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -24,7 +24,7 @@ export function Dialog({ title, kind = "methods", onClose, children }: {
       }}>
       <div className="dialog-heading">
         <h2 id={titleId}>{title}</h2>
-        <button className="text-button" type="button" onClick={onClose}>Close</button>
+        {kind !== "confirm" && <button className="text-button" type="button" onClick={onClose}>Close</button>}
       </div>
       {children}
     </dialog>

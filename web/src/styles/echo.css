@@ -30,10 +30,13 @@
 .echo-map-viewport { cursor: crosshair; touch-action: none; }
 .echo-map-viewport:active { cursor: grabbing; }
 .echo-map-viewport:focus-visible { outline-offset: -4px; }
-.echo-map-tiles, .echo-map-pin { pointer-events: none; }
+.echo-map-tiles, .echo-location-pin { pointer-events: none; }
 .echo-map-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; }
 [data-theme="night"] .echo-map-tiles { filter: brightness(.72) saturate(.8); }
-.echo-map-pin { position: absolute; z-index: 1; width: 20px; height: 20px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--accent); border: 3px solid white; box-shadow: 0 0 0 2px #18352f; }
+.echo-location-pin { width: 28px; height: 36px; background: center / contain no-repeat url("/map/location-pin.svg"); filter: drop-shadow(0 1px 2px #27231f); }
+.raster-location-pin { position: absolute; z-index: 1; transform: translate(-50%, -100%); }
+.imported-raster-overlay { position: absolute; inset: 0; pointer-events: none; }
+
 .echo-map-guide { position: absolute; top: 16px; left: 16px; z-index: 2; max-width: 320px; padding: 12px 16px; }
 .echo-map-guide h1 { font-size: var(--text-section); font-weight: 700; }
 .echo-map-credit { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; padding: 0 10px; color: var(--text); font-size: var(--text-caption); }
@@ -61,7 +64,7 @@
 .government-discovery summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 .earthquake-map-markers { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .earthquake-map-marker { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--text); pointer-events: auto; }
-.earthquake-marker-symbol { display: inline-block; flex-shrink: 0; width: 16px; height: 16px; border: 2px solid var(--accent); background: var(--surface); transform: rotate(45deg); box-shadow: 0 0 0 1px var(--surface); }
+.earthquake-marker-symbol { display: inline-block; flex-shrink: 0; width: 16px; height: 16px; border: 2px solid var(--surface); background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 1px var(--surface); }
 .earthquake-marker-label { position: absolute; top: 36px; white-space: nowrap; font-size: 11px; line-height: 18px; padding: 0 4px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
 .earthquake-map-marker[aria-pressed="true"] { z-index: 2; }
 .earthquake-map-marker[aria-pressed="true"] .earthquake-marker-symbol { background: var(--accent-soft); outline: 3px solid var(--text); outline-offset: 3px; }
@@ -70,3 +73,22 @@
 .earthquake-map-legend.above-wildfire { top: 12px; bottom: auto; }
 .earthquake-map-legend.is-stale .caption { color: var(--stale-text); background: var(--stale-bg); }
 .selected-earthquake { padding: 8px; border-left: 3px solid var(--accent); background: var(--accent-soft); }
+.echo-filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.echo-filter-grid input { width: 100%; min-width: 0; }
+.earthquake-pagination { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 10px 0; }
+.earthquake-pagination button { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 6px 10px; background: var(--surface); color: var(--text); }
+.earthquake-pagination button:disabled { opacity: .5; }
+.echo-analysis { display: grid; gap: 12px; }
+.disclosure-card { min-width: 0; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.disclosure-card > summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 600; }
+.disclosure-card > summary h2 { display: inline; font-size: inherit; }
+.disclosure-card[open] { padding-bottom: 12px; }
+.analysis-card-body > p + p, .analysis-card-body > p + .caption { margin-top: 6px; }
+.import-panel p + p { margin-top: 6px; }
+.import-panel a, .layer-actions button { display: inline-flex; align-items: center; min-height: 44px; }
+.import-panel input, .import-panel select { min-height: 44px; }
+.import-panel input[type="file"] { padding-inline: 4px; font-size: var(--text-caption); }
+.imported-layer-controls { overflow-wrap: anywhere; }
+.layer-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.dialog-confirm { inset: 0; margin: auto; width: min(420px, calc(100vw - 48px)); }
+.location-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }

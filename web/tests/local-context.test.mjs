@@ -92,20 +92,28 @@ test("California retains its relevant hazard and weather sources", async () => {
   assert.ok(runtime.requests.some(({ url }) => new URL(url).hostname === "services.arcgis.com"));
 });
 
-test("the India sidebar and layer controls omit US-only cards and empty earthquake observations", () => {
+function renderRegionalFindings({ alerts, wildfire }) {
+  const path = "src/components/echo/echo-point-findings.tsx";
+  return renderComponent(path, "NwsFindings", { alerts, onAlert() {} })
+    + renderComponent(path, "WildfireFindings", { wildfire });
+}
+
+test("the India sidebar omits US-only feeds and explains an empty recent catalog without inventing a hazard level", () => {
   const outside = { status: "unavailable", outOfCoverage: true };
   const result = { alerts: outside, wildfire: outside };
-  const findings = renderComponent("src/components/echo/echo-point-findings.tsx", "EchoFindings", { result, onAlert() {} });
+  const findings = renderRegionalFindings(result);
   const evidence = renderComponent("src/components/echo/echo-evidence.tsx", "EchoEvidence", { result });
   const layers = renderComponent("src/components/echo/echo-layer-panel.tsx", "EchoLayerPanel", { wildfireAvailable: false });
   for (const html of [findings, evidence, layers]) assert.doesNotMatch(html, /CAL FIRE|National Weather Service|Long-term wildfire/);
   const earthquakes = renderComponent("src/components/echo/earthquake-findings.tsx", "EarthquakeFindings", {
-    source: { status: "checked", checkedAt: "2026-11-17T00:00:00Z", data: { events: [] } },
+    source: { status: "checked", checkedAt: "2026-11-17T00:00:00Z", data: { events: [], since: "2026-10-18T00:00:00Z", radiusKm: 100, minimumMagnitude: 2.5, limit: 100 } },
   });
-  assert.equal(earthquakes, "");
-  const empty = renderComponent("src/components/echo/echo-point-findings.tsx", "EchoFindings", { result: {
+  assert.match(earthquakes, /Recent earthquakes nearby/);
+  assert.match(earthquakes, /No matching catalog records/);
+  assert.match(earthquakes, /does not mean the area has no earthquake hazard/);
+  const empty = renderRegionalFindings({
     alerts: { status: "checked", data: [] }, wildfire: { status: "checked", data: { status: "unavailable" } },
-  }, onAlert() {} });
+  });
   assert.equal(empty, "");
 });
 

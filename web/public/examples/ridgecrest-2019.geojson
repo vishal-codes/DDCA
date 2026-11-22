@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-117.504, 35.705] },
+      "properties": {
+        "title": "M 6.4 Ridgecrest earthquake",
+        "time": "2019-07-04T17:33:49Z",
+        "source": "USGS Earthquake Catalog",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci38443183"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-117.599, 35.770] },
+      "properties": {
+        "title": "M 7.1 Ridgecrest earthquake",
+        "time": "2019-07-06T03:19:53Z",
+        "source": "USGS Earthquake Catalog",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci38457511"
+      }
+    }
+  ]
+}

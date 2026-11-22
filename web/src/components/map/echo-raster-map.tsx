@@ -129,7 +129,7 @@ export function EchoRasterMap({ center, point, showWildfireZones, wildfireOpacit
             }} />
         ))}
       </div>
-      {showPoint && <span className="echo-map-pin" aria-hidden="true" style={{ left: pin.x - left, top: pin.y - top }} />}
+      {showPoint && <span className="echo-location-pin raster-location-pin" role="img" aria-label="Selected location" style={{ left: pin.x - left, top: pin.y - top }} />}
     </div>
     {showWildfireZones && <WildfireZoneOverlay viewport={{ zoom, left, top, ...size }} opacity={wildfireOpacity} />}
     {hasFailedTile && <p role="status" className="surface-card native-map-error caption">

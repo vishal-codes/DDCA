@@ -2,7 +2,8 @@
 
 Home and ECHO support global point selection and place search. ECHO
 combines connected government feeds with on-demand government-source
-collection. NET, SERA, Ask, and development previews use Sample data.
+collection. ECHO Ask reads the same checked data and controls. NET, SERA
+and their Ask examples and development previews use Sample data.
 
 ## Requirements
 
@@ -52,12 +53,28 @@ text; the toggle retains a 44px target.
 ## Government sources
 
 CAL FIRE covers California State Responsibility Areas. NWS provides
-alerts in its forecast areas. USGS supplies worldwide earthquake
-observations within 100 km over 30 days at magnitude 2.5 and above.
+alerts in its forecast areas. ECHO starts with recent USGS records:
+30 days, 100 km, magnitude 2.5 and above, capped at 100. Enable Earthquake
+history in Layers to choose dates, radius and magnitude. It replaces
+recent records while enabled and initially offers ten years, 200 km and
+magnitude 4.5. Historical requests load 500 records per page, cap at 2,000
+and disclose incomplete results. These are search filters, not risk
+thresholds. Source links retain the active query. An optional Layers
+toggle draws the USGS plate and microplate line geometry. If the geometry
+request fails, ECHO uses the published USGS map tiles. A click on the
+ECHO basemap asks for confirmation before starting a location analysis.
 CAL FIRE geometry uses buffered, stable requests and a bounded shared
-cache. Loaded zones remain visible during pan, zoom-out and event
+cache. A same-origin fixed-source adapter validates viewport requests,
+limits response size, pages sorted records and accepts source Z/M
+coordinates. Errors distinguish HTTP, timeout, connection and geometry
+failures. Loaded zones remain visible during pan, zoom-out and event
 selection; the legend identifies areas still loading. This is not a
 complete statewide offline tileset.
+The normal renderer uses native MapLibre polygon, point and line
+layers. It does not redraw overlay canvases or set React viewport state
+on each camera frame; new geometry loads after movement settles. The
+canvas/raster implementation remains a fallback for browsers without
+WebGL. Plate context is explained in Layers without a map card.
 NWS's old CAP alert webpage was retired in December 2025. Alert dialogs
 link to a supplied official HTML page or the current bulletin for the
 source's issuing office and alert type. The external bulletin may have
@@ -171,9 +188,12 @@ NET and SERA retain their development preview controls. Home has no
 timeline. ECHO ignores preview query states and shows current source
 checks. The map waits behind a preparation state until source checks
 finish or fail. Analysis shows supported city/district context and
-nonempty observations. Broader context and detailed provenance appear
+historical records, including an explicit empty-query explanation.
+Broader context and detailed provenance appear
 in Evidence. US-only feed cards, controls and wildfire legends are
-omitted outside their coverage; empty observations create no hazard card.
+omitted outside their coverage. No matching history records never means
+there is no hazard. Map and Analysis share the same settled snapshot;
+Ask waits for its source checks too.
 
 ## Local checks
 
@@ -201,10 +221,14 @@ the sample depot-loss comparison. Weights do not recalculate results.
 Export downloads a labeled sample CSV; Share copies the view URL; depot
 details are a local preview and never register anything.
 
-For Ask, try the four canned prompts, a free-text question, and an area
-with missing samples. Every displayed answer includes sample provenance
-and time. Free text has no generated answer; it gets the missing-data
-message and emergency-number guidance.
+For ECHO Ask, try its four prompts, select the strongest event, change
+history filters and toggle plate boundaries. For example:
+`Show earthquake history since 2010 magnitude 5 within 200 km`.
+This is a deterministic tool interface over checked app data, with no
+model key or browsing required. It cites the same snapshot and can
+quote connected official alerts and verified local context. Unsupported
+questions get the missing-data response. NET and SERA retain sample
+answers with sample provenance and timestamps.
 
 The restricted agent environment cannot run a local server or browser.
 Build and source checks run there; visual, keyboard, and interaction

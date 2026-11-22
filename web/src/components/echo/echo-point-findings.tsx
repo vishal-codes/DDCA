@@ -1,3 +1,4 @@
+import { AnalysisCard } from "./analysis-card";
 import { CAL_FIRE_SOURCE, type WildfireCategory } from "@/lib/data/wildfire";
 import { NWS_SOURCE, type NwsAlert } from "@/lib/data/nws-alerts";
 import type { EchoPointResult } from "@/lib/data/echo-point";
@@ -24,14 +25,9 @@ export function WildfireSource({ checkedAt, isStale, staleReason }: { checkedAt?
   </div>;
 }
 
-export function EchoFindings({ result, onAlert }: { result: EchoPointResult; onAlert: (alert: NwsAlert) => void }) {
-  const { wildfire, alerts } = result;
-  const finding = wildfire.status === "checked" ? wildfire.data : null;
-  const hasAlerts = alerts.status === "checked" && alerts.data.length > 0;
-  const hasWildfireFinding = finding?.status === "match" || finding?.status === "ambiguous";
-  return <>
-    {hasAlerts && <section className="evidence-entry">
-      <h3>National Weather Service alerts</h3>
+export function NwsFindings({ alerts, onAlert }: { alerts: EchoPointResult["alerts"]; onAlert: (alert: NwsAlert) => void }) {
+  if (alerts.status !== "checked" || !alerts.data.length) return null;
+  return <AnalysisCard id="alerts" title="National Weather Service alerts">
       <ul className="echo-alert-list">{alerts.data.map((alert) => <li key={alert.url}>
           <button className="text-link echo-alert-title" type="button" aria-haspopup="dialog" onClick={() => onAlert(alert)}>{alert.headline}</button>
           <p className="caption">Issued <time dateTime={alert.sent}>{formatSampleDate(alert.sent)}</time>.
@@ -42,22 +38,23 @@ export function EchoFindings({ result, onAlert }: { result: EchoPointResult; onA
         <p>Checked <DataAgeChip updatedAt={alerts.checkedAt} isStale={alerts.isStale} /></p>
         {alerts.staleReason && <p>{alerts.staleReason}</p>}
       </div>
-    </section>}
-    {hasWildfireFinding && <section className="evidence-entry">
-      <h3>Long-term wildfire hazard</h3>
-      {finding?.status === "match" ? <>
+  </AnalysisCard>;
+}
+
+export function WildfireFindings({ wildfire }: { wildfire: EchoPointResult["wildfire"] }) {
+  if (wildfire.status !== "checked") return null;
+  const finding = wildfire.data;
+  if (finding.status !== "match" && finding.status !== "ambiguous") return null;
+  return <AnalysisCard id="wildfire" title="Long-term wildfire hazard">
+      {finding.status === "match" ? <>
         <div className="wildfire-finding">
           <WildfireCategoryChip category={finding.category} />
           <span className="chip estimated-tag">Estimated</span>
         </div>
         <p>This point intersects a CAL FIRE zone. CAL FIRE models long-term fire hazard using fuels, terrain, and typical fire weather.</p>
-      </> : <p className="missing-value">Not enough data. {finding?.status === "ambiguous" &&
-        `The point intersects zones with different categories (${finding.categories.join(", ")}).`}</p>}
-      <WildfireSource checkedAt={wildfire.status === "checked" ? wildfire.checkedAt : undefined}
-        isStale={wildfire.status === "checked" && wildfire.isStale}
-        staleReason={wildfire.status === "checked" ? wildfire.staleReason : undefined} />
-    </section>}
-  </>;
+      </> : <p className="missing-value">Not enough data. The point intersects zones with different categories ({finding.categories.join(", ")}).</p>}
+      <WildfireSource checkedAt={wildfire.checkedAt} isStale={wildfire.isStale} staleReason={wildfire.staleReason} />
+  </AnalysisCard>;
 }
 
 export function NwsBanner({ alert, checkedAt, isStale, staleReason, onAlert }: {
