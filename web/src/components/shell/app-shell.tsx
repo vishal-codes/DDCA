@@ -15,7 +15,7 @@ import { Dialog } from "@/components/shared/dialog";
 import { OfficialBanner } from "@/components/shared/official-banner";
 import { Timeline } from "@/components/panels/timeline";
 import { usePreviewState } from "./use-preview-state";
-import { TopBar } from "./top-bar";
+import { modeLabels, TopBar } from "./top-bar";
 import { Footer } from "./footer";
 import type { EchoPointResult } from "@/lib/data/echo-point";
 import type { WildfirePoint } from "@/lib/data/wildfire";
@@ -37,6 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const current = parseWorkspacePath(pathname);
+  const isHome = pathname === "/";
   const regionId = current?.regionId ?? null;
   const globalEcho = pathname === "/echo";
   const echoRoute = globalEcho || current?.mode === "echo";
@@ -74,14 +75,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>}
         <main id="main-content" className="app-main">{children}</main>
         {(mode === "net" || mode === "sera") && <Timeline key={pathname} initialExpanded={false} />}
-        <Footer />
+        {!isHome && <Footer />}
       </div>
       {overlay === "coverage" && <CoveragePanel regionId={regionId} previewState={previewState} liveEcho={liveEcho} coverage={echoCoverage} onClose={() => setOverlay(null)} />}
       {overlay === "methods" && <MethodsDialog onClose={() => setOverlay(null)} />}
       {overlay === "ask" && (liveEcho
         ? <EchoAskDrawer key={`${echoExplorer?.point.latitude},${echoExplorer?.point.longitude}`} onClose={() => setOverlay(null)} />
         : <AskDrawer key={`${regionId}-${previewState}`} onClose={() => setOverlay(null)} />)}
-      {overlay === "regions" && <Dialog title={`Choose a region for ${pendingMode.toUpperCase()}`} onClose={() => setOverlay(null)}>
+      {overlay === "regions" && <Dialog title={`Choose a region for ${modeLabels[pendingMode]}`} onClose={() => setOverlay(null)}>
         <p className="sample-note">Sample data. Choose an example region.</p>
         <div className="region-picker">{getRegions().map((region) => <button key={region.id} type="button" className="surface-card" onClick={() => selectRegion(region.id)}>{region.name}<span className="caption">{region.location}</span></button>)}</div>
       </Dialog>}

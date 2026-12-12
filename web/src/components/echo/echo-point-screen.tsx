@@ -208,7 +208,7 @@ export function EchoPointScreen({ initialPoint = ECHO_START_POINT }: { initialPo
     onChange={(next) => { setImported(next); if (!next) setManualFocus(undefined); }} />;
 
   return <div className="echo-point-screen">
-    <h1 className="sr-only">ECHO location analysis</h1>
+    <h1 className="sr-only">Area location analysis</h1>
     {alerts?.status === "checked" && firstAlert && <NwsBanner alert={firstAlert} checkedAt={alerts.checkedAt}
       isStale={alerts.isStale} staleReason={alerts.staleReason} onAlert={() => setSelectedAlert(firstAlert)} />}
     <div className="workspace-grid">

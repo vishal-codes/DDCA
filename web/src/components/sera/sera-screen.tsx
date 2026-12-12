@@ -25,7 +25,7 @@ export function SeraScreen({ regionId }: { regionId: RegionId }) {
   const sites = getSites(regionId);
   return <div className="workspace-grid">
     <RegionalMap onLayers={() => setTab("Layers")} layers={regionId === "los-angeles" ? layers : undefined}>
-      <h1 className="sr-only">SERA - {getRegion(regionId).name}</h1>
+      <h1 className="sr-only">Depots - {getRegion(regionId).name}</h1>
       <div className="sera-top-controls"><section className="surface-card sera-steps"><div>{steps.map((item) => <button type="button" key={item} aria-pressed={step === item} onClick={() => setStep(item)}>{item}</button>)}</div><p className="caption">{getRegion(regionId).name}. Wildfire design sample. Coverage areas are estimated.</p></section>
         <section className="surface-card refresh-card"><h2>{previewState === "offline" ? "Cached sample" : refreshPreview ? "Refresh layout preview" : "Cached sample result"}</h2>{refreshPreview && previewState !== "offline" && <div className="sample-progress" aria-label="Illustrative refresh progress"><span /></div>}
           <p className="caption">Fixed sample results stay visible. No calculation is running.</p><button type="button" className="text-link" disabled={previewState === "offline"} onClick={() => setRefreshPreview(!refreshPreview)}>{refreshPreview ? "Show cached sample" : "Preview refresh layout"}</button>

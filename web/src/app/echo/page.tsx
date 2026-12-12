@@ -14,7 +14,7 @@ export default async function GlobalEchoPage({ searchParams }: { searchParams: P
     point = validateWildfirePoint(Number(query.latitude), Number(query.longitude));
   } catch {
     return <div className="surface-card methods-page"><h1>Choose a valid location</h1>
-      <p>The coordinates in this link are invalid.</p><Link className="text-link" href="/">Return to the world map</Link>
+      <p>The coordinates in this link are invalid.</p><Link className="text-link" href="/">Return home</Link>
     </div>;
   }
   return <EchoPointScreen key={`${point.latitude},${point.longitude}`} initialPoint={point} />;
