@@ -7,6 +7,8 @@ import { RegionSearch, type HeldPlace } from "@/components/shell/region-search";
 import { modeLabels } from "@/components/shell/top-bar";
 import { REGION_CAMERAS } from "@/lib/map/cameras";
 import { workspaceHref } from "@/lib/workspace";
+import { HeroWorldMap } from "@/components/map/hero-world-map";
+import { ToolCardArt } from "@/components/home/tool-card-art";
 import type { WorkspaceMode } from "@/types/workspace";
 
 const tools = [
@@ -37,24 +39,28 @@ export function HomeScreen() {
 
   return (
     <div className="home-hero">
-      <h1>Check risk, roads and supplies anywhere on Earth</h1>
-      <RegionSearch large onHold={(selection) => {
-        setHeld(selection);
-        setShowSampleNotice(false);
-      }} />
-      <div className="tool-windows">
-        {tools.map(({ mode, description }) => (
-          <button key={mode} type="button" className="tool-window surface-card" onClick={() => openTool(mode)}>
-            <span className="tool-label">Tool</span>
-            <strong>{modeLabels[mode]}</strong>
-            <span>{description}</span>
-            {mode !== "echo" && <span className="chip neutral-chip">Sample data</span>}
-          </button>
-        ))}
+      <HeroWorldMap />
+      <div className="home-hero-content">
+        <h1>Check risk, roads and supplies anywhere on Earth</h1>
+        <RegionSearch large onHold={(selection) => {
+          setHeld(selection);
+          setShowSampleNotice(false);
+        }} />
+        <div className="tool-windows">
+          {tools.map(({ mode, description }) => (
+            <button key={mode} type="button" className="tool-window surface-card" onClick={() => openTool(mode)}>
+              <ToolCardArt mode={mode} />
+              <span className="tool-label">Tool</span>
+              <strong>{modeLabels[mode]}</strong>
+              <span>{description}</span>
+              {mode !== "echo" && <span className="chip neutral-chip">Sample data</span>}
+            </button>
+          ))}
+        </div>
+        <p className="home-status" role="status">
+          {showSampleNotice && "Trip and Depots are sample views for Jakarta, Lisbon, and Los Angeles. Open Area for this place, or choose one of those regions."}
+        </p>
       </div>
-      <p className="home-status" role="status">
-        {showSampleNotice && "Trip and Depots are sample views for Jakarta, Lisbon, and Los Angeles. Open Area for this place, or choose one of those regions."}
-      </p>
     </div>
   );
 }
