@@ -33,7 +33,7 @@ export function NetScreen({ regionId }: { regionId: RegionId }) {
   const stops = [{ name: "Start", address: trip.origin }, ...(trip.viaDepot ? [{ name: "Depot", address: trip.depot }] : []), { name: "Destination", address: trip.destination }];
   return <div className="workspace-grid">
     <RegionalMap onLayers={() => setTab("Layers")} showLegend={false}>
-      <h1 className="sr-only">NET - {getRegion(regionId).name}</h1>
+      <h1 className="sr-only">Trip - {getRegion(regionId).name}</h1>
       <div className="trip-form-position"><TripForm draft={draft} onChange={setDraft} onSubmit={() => { setTrip({ ...draft }); setNotice("Sample trip brief updated."); }} /></div>
       <div className="regional-scene trip-scene">
         {layers.hazardMaps.enabled && samples.hazards.length > 0 && <span className="trip-hazard-area" style={{ opacity: layers.hazardMaps.opacity / 100 }} aria-label="Sample official hazard zone" />}

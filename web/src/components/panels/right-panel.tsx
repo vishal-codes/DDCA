@@ -21,8 +21,9 @@ export function RightPanel({ tab, onTab, regionId, layers, onLayerChange, childr
   const id = useId();
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState(false);
-  const { previewState } = useAppShell();
+  const { previewState, openAsk } = useAppShell();
   return <aside className="right-panel" aria-label="Workspace details">
+    <button type="button" className="primary-button ask-trigger mt-3 mr-4 self-end" onClick={openAsk} aria-haspopup="dialog">Ask</button>
     <div role="tablist" aria-label="Details" className="panel-tabs">{tabs.map((item, index) => <button key={item} type="button" role="tab" id={`${id}-${item}`} aria-selected={tab === item} aria-controls={`${id}-content`} tabIndex={tab === item ? 0 : -1} onClick={() => onTab(item)} onKeyDown={(event) => {
       const next = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index + tabs.length - 1) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
       if (next !== null) { event.preventDefault(); onTab(tabs[next]); document.getElementById(`${id}-${tabs[next]}`)?.focus(); }

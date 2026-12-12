@@ -15,7 +15,7 @@ import { Dialog } from "@/components/shared/dialog";
 import { OfficialBanner } from "@/components/shared/official-banner";
 import { Timeline } from "@/components/panels/timeline";
 import { usePreviewState } from "./use-preview-state";
-import { TopBar } from "./top-bar";
+import { modeLabels, TopBar } from "./top-bar";
 import { Footer } from "./footer";
 import type { EchoPointResult } from "@/lib/data/echo-point";
 import type { WildfirePoint } from "@/lib/data/wildfire";
@@ -81,7 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {overlay === "ask" && (liveEcho
         ? <EchoAskDrawer key={`${echoExplorer?.point.latitude},${echoExplorer?.point.longitude}`} onClose={() => setOverlay(null)} />
         : <AskDrawer key={`${regionId}-${previewState}`} onClose={() => setOverlay(null)} />)}
-      {overlay === "regions" && <Dialog title={`Choose a region for ${pendingMode.toUpperCase()}`} onClose={() => setOverlay(null)}>
+      {overlay === "regions" && <Dialog title={`Choose a region for ${modeLabels[pendingMode]}`} onClose={() => setOverlay(null)}>
         <p className="sample-note">Sample data. Choose an example region.</p>
         <div className="region-picker">{getRegions().map((region) => <button key={region.id} type="button" className="surface-card" onClick={() => selectRegion(region.id)}>{region.name}<span className="caption">{region.location}</span></button>)}</div>
       </Dialog>}

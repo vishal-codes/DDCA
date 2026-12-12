@@ -1,7 +1,55 @@
 .workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: 100%; }
-.home-sidebar { padding: 16px; overflow-y: auto; border-left: 1px solid var(--border); background: var(--surface); }
-.home-sidebar > h2 { margin-bottom: 8px; }
-.region-list { display: grid; gap: 8px; margin-bottom: 8px; }
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--space-8);
+}
+.home-hero h1 {
+  font-size: var(--text-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  margin-bottom: var(--space-6);
+}
+.home-hero .region-search-large { width: min(100%, 680px); gap: var(--space-2); flex-wrap: wrap; }
+.home-hero .region-search-large input { flex: 1; }
+.home-hero .place-search-results {
+  position: static;
+  width: 100%;
+  max-height: 280px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.tool-windows {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+  width: min(100%, 1080px);
+  margin-top: calc(2 * var(--space-6));
+}
+.tool-window {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-8);
+  text-align: left;
+  text-wrap: balance;
+  font-size: var(--text-section);
+  color: var(--text-muted);
+}
+.tool-window:hover { border-color: var(--accent); }
+.tool-label { color: var(--accent); font-size: var(--text-caption); font-weight: 700; letter-spacing: 0.06em; }
+.tool-window strong { font-size: var(--text-metric); color: var(--text); line-height: 1.2; }
+.tool-window .chip { margin-top: var(--space-3); }
+.home-status { min-height: 1.5em; margin-top: var(--space-6); text-align: center; }
+
 .region-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; padding: 12px; color: var(--text); }
 .region-card strong { font-weight: 700; }
 .region-card:hover { border-color: var(--accent); }
@@ -9,16 +57,12 @@
 .labels-guide { padding: 12px; }
 .labels-guide h2 { margin-bottom: 4px; }
 .labels-guide .source-tag { padding: 0 5px; font-weight: 400; }
-.home-search-overlay { position: absolute; top: 32px; left: 32px; z-index: 2; width: min(600px, calc(100% - 160px)); }
-.home-search-overlay h1 { font-size: var(--text-heading); font-weight: 700; line-height: 1.2; margin-bottom: 8px; max-width: 600px; padding: 8px 12px; margin-left: -12px; border-radius: var(--radius-card); background: color-mix(in srgb, var(--surface) 94%, transparent); }
 .region-search-large { padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-card); }
 .region-search-large input { border: 0; padding-inline: 12px; font-size: var(--text-section); }
 .region-search-large .primary-button { flex-shrink: 0; min-width: 88px; }
-.selected-region-card { display: flex; flex-direction: column; gap: 4px; text-align: left; margin-top: 16px; padding: 12px 16px; color: var(--text); }
 .home-map-regions { position: absolute; inset: 0; pointer-events: none; }
 .home-region-marker { position: absolute; z-index: 1; display: flex; align-items: center; gap: 6px; transform: translate(-10px, -50%); padding: 4px 10px 4px 4px; border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--text); background: var(--surface); box-shadow: var(--shadow-card); white-space: nowrap; font-size: var(--text-caption); font-weight: 600; pointer-events: auto; }
 .home-region-marker > span { width: 12px; height: 12px; flex: 0 0 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
-.home-map-instruction { display: inline-block; padding: 6px 10px; margin-top: 8px; border-radius: var(--radius-control); background: var(--surface); color: var(--text-muted); font-size: var(--text-caption); }
 .home-map-layers { position: absolute; top: 174px; right: 16px; z-index: 3; width: 220px; padding: 12px; border: 1px solid var(--border); }
 .home-map-provider { position: absolute; left: 16px; bottom: 16px; z-index: 2; max-width: 460px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; font-size: var(--text-caption); }
 .home-map-provider p { flex-basis: 100%; color: var(--text-muted); }
