@@ -38,6 +38,8 @@ export function TopBar() {
       <div className="top-bar-actions">
         <button type="button" className="coverage-trigger" onClick={openCoverage} aria-haspopup="dialog">Data in this area</button>
         <ThemeToggle />
+        {/* TODO: Replace with real auth; logged-in state should become an avatar with a dropdown. */}
+        <button type="button" className="primary-button sign-in-trigger">Sign in</button>
       </div>
     </header>
   );

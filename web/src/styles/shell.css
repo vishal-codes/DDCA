@@ -12,8 +12,9 @@
 .top-bar-actions { margin-left: auto; display: flex; gap: 12px; align-items: center; }
 .coverage-trigger { border: 1px solid var(--text-muted); border-radius: var(--radius-pill); color: var(--text); background: var(--surface); padding: 4px 12px; font-size: var(--text-caption); font-weight: 600; white-space: nowrap; }
 .coverage-trigger:hover { background: var(--accent-soft); }
-.theme-toggle { min-width: 60px; padding: 8px 10px; border: 1px solid var(--text-muted); border-radius: var(--radius-pill); color: var(--text); background: var(--surface); font-size: var(--text-caption); font-weight: 600; }
+.theme-toggle { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--text-muted); border-radius: var(--radius-pill); color: var(--text); background: var(--surface); }
 .theme-toggle:hover { background: var(--accent-soft); }
+.sign-in-trigger { white-space: nowrap; }
 .ask-trigger { padding-inline: 16px; }
 .app-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: 0 0 44px; padding: 0 16px; border-top: 1px solid var(--border); color: var(--text-muted); background: var(--surface-muted); font-size: var(--text-caption); }
 .app-footer > div { white-space: nowrap; }
