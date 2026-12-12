@@ -37,6 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const current = parseWorkspacePath(pathname);
+  const isHome = pathname === "/";
   const regionId = current?.regionId ?? null;
   const globalEcho = pathname === "/echo";
   const echoRoute = globalEcho || current?.mode === "echo";
@@ -74,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>}
         <main id="main-content" className="app-main">{children}</main>
         {(mode === "net" || mode === "sera") && <Timeline key={pathname} initialExpanded={false} />}
-        <Footer />
+        {!isHome && <Footer />}
       </div>
       {overlay === "coverage" && <CoveragePanel regionId={regionId} previewState={previewState} liveEcho={liveEcho} coverage={echoCoverage} onClose={() => setOverlay(null)} />}
       {overlay === "methods" && <MethodsDialog onClose={() => setOverlay(null)} />}

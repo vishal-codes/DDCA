@@ -19,7 +19,7 @@ const tools = [
 
 export function HomeScreen() {
   const router = useRouter();
-  const { previewState } = useAppShell();
+  const { previewState, openMethods } = useAppShell();
   const [held, setHeld] = useState<HeldPlace | null>(null);
   const [showSampleNotice, setShowSampleNotice] = useState(false);
 
@@ -53,8 +53,23 @@ export function HomeScreen() {
               <span className="tool-card-body">
                 <span className="tool-label">Tool</span>
                 <strong>{modeLabels[mode]}</strong>
-                <span>{description}</span>
-                {mode !== "echo" && <span className="chip neutral-chip">Sample data</span>}
+                <span className="tool-card-desc">{description}</span>
+                <span className="tool-card-footer">
+                  {mode === "echo" ? (
+                    <span className="chip status-chip status-live">
+                      <span className="status-icon" aria-hidden="true" />
+                      Live sources
+                    </span>
+                  ) : (
+                    <span className="chip neutral-chip">Sample data</span>
+                  )}
+                  <span className="tool-card-open">
+                    Open
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="tool-card-arrow" aria-hidden="true" focusable="false">
+                      <path d="M2.5 7h9M8 3.5 11.5 7 8 10.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                </span>
               </span>
             </button>
           ))}
@@ -63,6 +78,14 @@ export function HomeScreen() {
           {showSampleNotice && "Trip and Depots are sample views for Jakarta, Lisbon, and Los Angeles. Open Area for this place, or choose one of those regions."}
         </p>
       </div>
+      <footer className="home-footer">
+        <p className="home-footer-disclaimer">Not an official source. In an emergency call 911 or your local emergency number.</p>
+        <div className="home-footer-meta">
+          <span>Map data: OpenStreetMap</span>
+          <span className="home-footer-sep" aria-hidden="true" />
+          <button type="button" onClick={openMethods} className="home-footer-link" aria-haspopup="dialog">Data and methods</button>
+        </div>
+      </footer>
     </div>
   );
 }

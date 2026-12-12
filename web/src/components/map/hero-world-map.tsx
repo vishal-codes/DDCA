@@ -212,9 +212,6 @@ export function HeroWorldMap() {
       </div>
       <div className="hero-world-graticule" />
       <div className="hero-world-map-scrim" />
-      {!disabled && ready && (
-        <span className="hero-world-map-attrib">Map data: OpenStreetMap</span>
-      )}
     </div>
   );
 }
