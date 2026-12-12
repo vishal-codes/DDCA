@@ -156,8 +156,8 @@
   border-color: #14968c;
   transform: translateY(-7px);
   box-shadow:
-    0 0 0 2px rgb(45 212 191 / 72%),
-    0 0 32px 8px rgb(45 212 191 / 50%),
+    0 0 0 2px rgb(45 212 191 / 48%),
+    0 0 22px 5px rgb(45 212 191 / 34%),
     0 22px 42px -10px rgb(6 22 28 / 52%);
 }
 .tool-window:focus-visible { outline: 3px solid #2dd4bf; outline-offset: 3px; }
@@ -165,8 +165,8 @@
 :root[data-theme="night"] .tool-window:is(:hover, :focus-visible) {
   border-color: var(--accent);
   box-shadow:
-    0 0 0 1px rgb(79 183 171 / 58%),
-    0 0 30px 4px rgb(79 183 171 / 36%),
+    0 0 0 1px rgb(79 183 171 / 38%),
+    0 0 20px 3px rgb(79 183 171 / 24%),
     0 22px 42px -10px rgb(0 0 0 / 70%);
 }
 :root[data-theme="night"] .tool-window:focus-visible { outline-color: var(--accent); }
