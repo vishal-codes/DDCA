@@ -50,10 +50,12 @@ export function HomeScreen() {
           {tools.map(({ mode, description }) => (
             <button key={mode} type="button" className="tool-window surface-card" onClick={() => openTool(mode)}>
               <ToolCardArt mode={mode} />
-              <span className="tool-label">Tool</span>
-              <strong>{modeLabels[mode]}</strong>
-              <span>{description}</span>
-              {mode !== "echo" && <span className="chip neutral-chip">Sample data</span>}
+              <span className="tool-card-body">
+                <span className="tool-label">Tool</span>
+                <strong>{modeLabels[mode]}</strong>
+                <span>{description}</span>
+                {mode !== "echo" && <span className="chip neutral-chip">Sample data</span>}
+              </span>
             </button>
           ))}
         </div>
